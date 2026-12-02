@@ -1,0 +1,616 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="WA">
+<title>WA companion</title>
+<script>if (window.location.hash) window.location.hash = '';</script>
+<style>
+html, body { margin:0; padding:0; height:100%; font-family:-apple-system,Helvetica,Arial,sans-serif; font-size:15px; overflow:hidden; background:#ECE5DD; }
+#app { position:absolute; top:0; left:0; right:0; bottom:0; background:#ECE5DD; }
+
+header { position:absolute; top:0; left:0; right:0; height:44px; background:#075E54; color:#fff; border-bottom:1px solid #054C44; z-index:10; }
+header .title { position:absolute; left:12px; right:90px; top:0; line-height:44px; font-weight:bold; font-size:16px; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+header button { position:absolute; right:8px; top:8px; background:transparent; color:#fff; border:1px solid rgba(255,255,255,0.35); border-radius:6px; -webkit-border-radius:6px; padding:6px 10px; font-size:12px; font-family:inherit; -webkit-appearance:none; font-weight:bold; }
+header button:active { background:rgba(255,255,255,0.15); }
+header button.left { right:auto; left:8px; }
+
+#view-chat header .title { left:68px; right:135px; cursor:pointer; text-decoration:underline; }
+#view-contact-info header .title { left:68px; right:12px; }
+.chat-header-btn { right:8px; width: 54px; text-align: center; }
+#btn-video { right: 68px; }
+#btn-call { right: 8px; }
+
+main { position:absolute; top:45px; left:0; right:0; overflow-y:scroll; -webkit-overflow-scrolling:touch; }
+#view-chats main, #view-contacts main, #view-profile main { bottom:50px; background:#fff; }
+#view-contact-info main { bottom:0; background:#fff; }
+#view-chat main { bottom:52px; padding:10px 8px; background:#ECE5DD; }
+
+.contact { padding:8px 12px; border-bottom:1px solid #E0E0E0; background:#fff; min-height:40px; display:block; overflow:hidden; }
+.contact:active { background:#F5F5F5; }
+.avatar-box { float:left; width:40px; height:40px; margin-right:12px; border-radius:20px; -webkit-border-radius:20px; background:#DFE5E7; text-align:center; line-height:40px; font-size:16px; font-weight:bold; color:#075E54; overflow:hidden; }
+.avatar-box img { width:40px; height:40px; display:block; }
+.contact-text { padding-top:2px; }
+.contact .name { font-size:15px; color:#000; margin-bottom:2px; font-weight:bold; }
+
+#chat-messages { min-height:100%; }
+.msg { clear:both; float:left; max-width:80%; padding:6px 9px 7px; margin-bottom:6px; background:#fff; color:#303030; border-radius:6px; -webkit-border-radius:6px; font-size:14px; line-height:1.35; word-wrap:break-word; white-space:pre-wrap; -webkit-box-shadow:0 1px 0 rgba(0,0,0,0.08); }
+.msg.me { float:right; background:#DCF8C6; }
+.msg .meta { font-size:10px; color:#999; margin-bottom:2px; }
+.msg .stamp { float:right; font-size:10px; color:#999; margin:4px 0 0 8px; }
+#chat-messages:after { content:""; display:block; clear:both; }
+
+#composer { position:absolute; bottom:0; left:0; right:0; height:52px; background:#F0F0F0; border-top:1px solid #D0D0D0; display:none; }
+#composer table { width:100%; height:100%; border-collapse:collapse; }
+#composer td { padding:4px 6px; vertical-align:middle; }
+#composer input { width:100%; height:36px; padding:6px 10px; background:#fff; color:#000; border:1px solid #CCC; border-radius:18px; -webkit-border-radius:18px; font-size:14px; font-family:inherit; -webkit-appearance:none; -webkit-box-sizing:border-box; box-sizing:border-box; }
+#btn-send { width:38px; height:38px; background:#075E54; color:#fff; border:0; border-radius:19px; -webkit-border-radius:19px; font-size:16px; font-family:inherit; -webkit-appearance:none; }
+#btn-send:active { background:#054C44; }
+
+#view-pairing main { bottom:0; }
+#qr-wrap { padding:24px 12px; text-align:center; }
+#qr-wrap h2 { color:#555; font-size:14px; font-weight:normal; margin:8px 0 20px; line-height:1.5; }
+#qr img { background:#fff; padding:12px; border-radius:12px; -webkit-border-radius:12px; max-width:70%; width:280px; height:auto; }
+#qr .wait { color:#777; padding:24px 0; font-size:14px; }
+
+#tab-bar { position:absolute; bottom:0; left:0; right:0; height:50px; background:#F0F0F0; border-top:1px solid #CCC; display:none; z-index:20; }
+#tab-bar table { width:100%; height:100%; border-collapse:collapse; }
+#tab-bar td { text-align:center; font-size:15px; color:#666; border-right:1px solid #DDD; vertical-align:middle; font-weight:bold; }
+#tab-bar td:last-child { border-right:0; }
+#tab-bar td.active { color:#075E54; }
+
+#modal-bg { display:none; position:absolute; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.5); z-index:100; }
+#modal-box { position:absolute; top:50%; left:10%; right:10%; margin-top:-80px; background:#fff; border-radius:12px; -webkit-border-radius:12px; padding:16px; text-align:center; }
+#modal-box h3 { margin:0 0 12px; font-size:16px; color:#333; }
+#modal-input { width:100%; height:38px; padding:8px; border:1px solid #CCC; border-radius:6px; -webkit-border-radius:6px; font-size:15px; -webkit-box-sizing:border-box; box-sizing:border-box; margin-bottom:16px; }
+#modal-box button { width:48%; height:38px; border:0; border-radius:6px; -webkit-border-radius:6px; font-size:15px; font-family:inherit; }
+#modal-cancel { background:#eee; color:#333; float:left; }
+#modal-ok { background:#075E54; color:#fff; float:right; }
+
+.info-block { padding:20px; text-align:center; border-bottom:1px solid #E0E0E0; }
+.info-avatar { width:80px; height:80px; background:#075E54; color:#fff; border-radius:40px; -webkit-border-radius:40px; line-height:80px; font-size:32px; font-weight:bold; margin:0 auto 12px; overflow:hidden; }
+.info-avatar img { width:80px; height:80px; display:block; }
+.info-name { font-size:18px; font-weight:bold; color:#333; margin-bottom:4px; }
+.info-phone { font-size:14px; color:#666; margin-bottom:16px; }
+.btn-primary { display:block; width:180px; margin:0 auto 12px; padding:10px 0; background:#075E54; color:#fff; text-align:center; border-radius:6px; -webkit-border-radius:6px; font-size:14px; font-weight:bold; cursor:pointer; }
+.btn-primary:active { background:#054C44; }
+.btn-secondary { background:#00a884; }
+.btn-secondary:active { background:#008f6f; }
+.list-item { padding:14px 20px; border-bottom:1px solid #E0E0E0; font-size:15px; color:#d32f2f; font-weight:bold; text-align:center; cursor:pointer; }
+.list-item:active { background:#F5F5F5; }
+.btn-test { display:block; width:180px; margin:0 auto 12px; padding:10px 0; background:#0b141a; color:#fff; text-align:center; border-radius:6px; -webkit-border-radius:6px; font-size:14px; font-weight:bold; cursor:pointer; border: 1px solid #444; }
+
+#call-overlay { display:none; position:absolute; top:0; left:0; right:0; bottom:0; background:#0b141a; z-index:200; color:#fff; text-align:center; overflow:hidden; }
+#remote-video { position:absolute; top:0; left:0; width:100%; height:100%; background:#000; display:none; z-index: 1; overflow:hidden; }
+#remote-video img { width:100%; height:100%; object-fit:cover; display: block; }
+#local-video { position:absolute; top:40px; right:20px; width:80px; height:120px; background:#222; border:2px solid #fff; border-radius:8px; display:none; z-index: 5; overflow:hidden; }
+#local-video img { width:100%; height:100%; object-fit:cover; display: block; }
+
+#call-ui { position:absolute; top: 80px; left: 0; right: 0; z-index: 10; }
+#call-avatar { width:100px; height:100px; background:#054C44; border-radius:50px; -webkit-border-radius:50px; line-height:100px; font-size:40px; font-weight:bold; margin:0 auto 20px; overflow:hidden; }
+#call-avatar img { width:100px; height:100px; display:block; }
+#call-name { font-size:24px; font-weight:bold; margin-bottom:10px; }
+#call-status { font-size:16px; color:#b3d9d3; margin-bottom:15px; }
+#call-timer { font-size:20px; font-weight:bold; color:#fff; }
+
+#call-actions { position:absolute; bottom:0; left:0; right:0; z-index: 20; height: 90px; background: #054C44; border-top: 2px solid rgba(255,255,255,0.2); padding-top: 15px; box-sizing: border-box; }
+.call-btn { display:inline-block; width:60px; height:60px; border-radius:30px; -webkit-border-radius:30px; border:2px solid rgba(255,255,255,0.5); font-size:14px; font-weight:bold; color:#fff; margin:0 15px; -webkit-appearance:none; }
+#btn-mute { background:#666; display: none; }
+#btn-end-call { background:#d32f2f; border: 2px solid #ff8a80; }
+#btn-accept-call { background:#00a884; border: 2px solid #8affc1; display: none; }
+
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="view-pairing" class="hidden">
+    <header><div class="title">WA companion</div></header>
+    <main><div id="qr-wrap"><h2>WhatsApp &rarr; Settings &rarr; Linked Devices &rarr; Link a Device</h2><div id="qr"><div class="wait">waiting for QR&hellip;</div></div></div></main>
+  </section>
+
+  <section id="view-chats" class="hidden">
+    <header><div class="title">WhatsApp</div><button id="btn-new">+ chat</button></header>
+    <main><div id="contact-list"><div style="padding:24px;text-align:center;color:#888;">Loading chats&hellip;</div></div></main>
+  </section>
+
+  <section id="view-contacts" class="hidden">
+    <header><div class="title">Contacts</div></header>
+    <main><div id="all-contacts-list"></div></main>
+  </section>
+
+  <section id="view-profile" class="hidden">
+    <header><div class="title">My Profile</div></header>
+    <main>
+      <div class="info-block"><div class="info-avatar" id="me-avatar">?</div><div class="info-name" id="me-name">Loading...</div><div class="info-phone" id="me-phone"></div></div>
+      <div id="btn-fake-call" class="btn-test">Simulate Incoming Call</div>
+      <div class="list-item" id="btn-logout">Unlink Device</div>
+    </main>
+  </section>
+
+  <section id="view-contact-info" class="hidden">
+    <header><button id="btn-back-info" class="left">&lt; Back</button><div class="title">Contact Info</div></header>
+    <main><div class="info-block"><div class="info-avatar" id="info-avatar">?</div><div class="info-name" id="info-name">Name</div><div class="info-phone" id="info-phone">Phone</div><div id="info-download" class="btn-primary">Save Contact</div><div id="info-chat" class="btn-primary btn-secondary">Message</div></div></main>
+  </section>
+
+  <section id="view-chat" class="hidden">
+    <header>
+      <button id="btn-back" class="left">&lt; Chats</button>
+      <div class="title" id="chat-title" onclick="openCurrentContactInfo()">Chat</div>
+      <button id="btn-video" class="chat-header-btn">Video</button>
+      <button id="btn-call" class="chat-header-btn">Call</button>
+    </header>
+    <main><div id="chat-messages"></div></main>
+    <footer id="composer"><table cellpadding="0" cellspacing="0" border="0"><tr><td><input id="text" type="text" placeholder="Type a message"></td><td style="width:42px;"><button id="btn-send">&#10148;</button></td></tr></table></footer>
+  </section>
+
+  <div id="tab-bar"><table cellpadding="0" cellspacing="0" border="0"><tr><td id="tab-chats" class="active" onclick="switchTab('chats')">Chats</td><td id="tab-contacts" onclick="switchTab('contacts')">Contacts</td><td id="tab-profile" onclick="switchTab('profile')">Profile</td></tr></table></div>
+
+  <div id="modal-bg">
+    <div id="modal-box"><h3>New Chat</h3><input id="modal-input" type="tel" autocorrect="off" autocapitalize="off" placeholder="e.g. +20012345678"><button id="modal-cancel">Cancel</button><button id="modal-ok">Open</button><div style="clear:both;"></div></div>
+  </div>
+
+  <div id="call-overlay">
+    <div id="remote-video"></div>
+    <div id="local-video"></div>
+    
+    <div id="call-ui">
+      <div id="call-avatar">?</div>
+      <div id="call-name">Calling...</div>
+      <div id="call-status">Ringing...</div>
+      <div id="call-timer"></div>
+    </div>
+
+    <div id="call-actions">
+      <button id="btn-accept-call" class="call-btn">Accept</button>
+      <button id="btn-mute" class="call-btn">Mute</button>
+      <button id="btn-end-call" class="call-btn">End</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var lastCursor = 0;
+  var seenTemps = {};
+  var chatStore = {};
+  var serverContacts = [];
+  var localContacts = {}; 
+  var currentJid = null;
+  var currentName = '';
+  var lastContactsSig = '';
+  var isAppConnected = false;
+  
+  var callInterval;
+  var callSeconds = 0;
+  var isVideoCall = false;
+  var ringTimeout;
+  var isIncoming = false;
+
+  function playTone(freq, duration, type) {
+    try {
+      var audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    } catch(e) {}
+  }
+
+  function startRinging() {
+    playTone(440, 1.5, 'sine');
+    ringTimeout = setTimeout(startRinging, 3000);
+  }
+  
+  function playConnectSound() {
+    playTone(600, 0.2, 'square');
+    setTimeout(function(){ playTone(800, 0.2, 'square'); }, 200);
+  }
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+  function showView(id) {
+    var views = ['view-pairing', 'view-chats', 'view-chat', 'view-contacts', 'view-profile', 'view-contact-info'];
+    for (var i = 0; i < views.length; i++) $(views[i]).className = (views[i] === id) ? '' : 'hidden';
+    $('composer').style.display = (id === 'view-chat') ? 'block' : 'none';
+    $('tab-bar').style.display = (id === 'view-pairing' || id === 'view-chat' || id === 'view-contact-info') ? 'none' : 'block';
+  }
+
+  window.switchTab = function(tab) {
+    var tabs = ['tab-chats', 'tab-contacts', 'tab-profile'];
+    for (var i=0; i<tabs.length; i++) $(tabs[i]).className = '';
+    $('tab-' + tab).className = 'active';
+    if (tab === 'chats') { showView('view-chats'); loadContacts(); }
+    if (tab === 'contacts') { showView('view-contacts'); loadContacts(); }
+    if (tab === 'profile') { showView('view-profile'); loadProfile(); }
+  };
+
+  window.openCurrentContactInfo = function() { if (currentJid) openContactInfo(currentJid, currentName); };
+
+  function getAllContacts() {
+    var map = {};
+    for (var i=0; i<serverContacts.length; i++) if (serverContacts[i] && serverContacts[i].jid) map[serverContacts[i].jid] = serverContacts[i].name;
+    for (var k in localContacts) map[k] = localContacts[k];
+    var arr = [];
+    for (var jid in map) arr.push({ jid: jid, name: map[jid] });
+    return arr;
+  }
+
+  function buildAvatar(jid, name) {
+    var initial = (name || '?').charAt(0).toUpperCase();
+    return '<div class="avatar-box"><img src="/avatar/' + encodeURIComponent(jid) + '" onerror="this.style.display=\'none\'; this.parentNode.innerHTML=\'' + initial + '\';">' + initial + '</div>';
+  }
+
+  function formatNumber(jid, name) {
+    var raw = jid.indexOf('@') >= 0 ? jid.split('@')[0] : jid;
+    if (name === raw || !name) return '+' + raw;
+    return name;
+  }
+
+  function renderLists() {
+    var all = getAllContacts();
+    var sig = JSON.stringify(all);
+    if (sig === lastContactsSig) return;
+    lastContactsSig = sig;
+
+    var clist = $('contact-list'), aclist = $('all-contacts-list');
+    clist.innerHTML = ''; aclist.innerHTML = '';
+    
+    if (all.length === 0) {
+      clist.innerHTML = '<div style="padding:24px;text-align:center;color:#888;">No chats yet.</div>';
+      aclist.innerHTML = '<div style="padding:24px;text-align:center;color:#888;">No contacts synced.</div>';
+      return;
+    }
+
+    for (var i = 0; i < all.length; i++) {
+      var c = all[i];
+      var displayName = formatNumber(c.jid, c.name);
+      var avatarHtml = buildAvatar(c.jid, c.name);
+      
+      var d1 = document.createElement('div');
+      d1.className = 'contact';
+      d1.innerHTML = avatarHtml + '<div class="contact-text"><div class="name">' + esc(displayName) + '</div></div>';
+      d1.onclick = (function(jid, name){ return function(){ openChat(jid, name); }; })(c.jid, displayName);
+      clist.appendChild(d1);
+
+      var d2 = document.createElement('div');
+      d2.className = 'contact';
+      d2.innerHTML = avatarHtml + '<div class="contact-text"><div class="name">' + esc(displayName) + '</div></div>';
+      d2.onclick = (function(jid, name){ return function(){ openContactInfo(jid, name); }; })(c.jid, displayName);
+      aclist.appendChild(d2);
+    }
+  }
+
+  function renderChatMessages() {
+    var container = $('chat-messages');
+    container.innerHTML = '';
+    if (!currentJid) return;
+    var arr = chatStore[currentJid] || [];
+    for (var i = 0; i < arr.length; i++) appendMsgNode(arr[i], true);
+    var m = container.parentNode;
+    if (m) m.scrollTop = m.scrollHeight;
+  }
+
+  function appendMsgNode(m, skipScroll) {
+    if (m && m.tempId && seenTemps[m.tempId]) return;
+    if (m && m.tempId) seenTemps[m.tempId] = true;
+    if (!currentJid) return;
+
+    var d = document.createElement('div');
+    d.className = 'msg' + (m.fromMe ? ' me' : '');
+    var stamp = '';
+    try {
+      var dt = new Date((m.ts || Math.floor(new Date().getTime()/1000)) * 1000);
+      if (dt.getHours) {
+        var hh = dt.getHours(), mm = dt.getMinutes();
+        stamp = (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm;
+      }
+    } catch(e) {}
+    var meta = (m.fromMe || !m.pushName) ? '' : '<div class="meta">' + esc(m.pushName) + '</div>';
+    d.innerHTML = meta + esc(m.text || '') + '<span class="stamp">' + stamp + '</span>';
+    $('chat-messages').appendChild(d);
+
+    if (!skipScroll) {
+      var m_ = $('chat-messages').parentNode;
+      if (m_) m_.scrollTop = m_.scrollHeight;
+    }
+  }
+
+  function addIncoming(m) {
+    var key = m.from;
+    if (!key) return;
+    
+    if (m.fromMe) {
+      var arr = chatStore[key] || [];
+      var start = arr.length > 5 ? arr.length - 5 : 0;
+      for (var i = start; i < arr.length; i++) {
+        if (arr[i].fromMe && arr[i].text === m.text && Math.abs(arr[i].ts - m.ts) < 10) return; 
+      }
+    }
+
+    if (m.tempId && seenTemps[m.tempId]) return;
+    if (!chatStore[key]) chatStore[key] = [];
+    
+    var exists = false;
+    for (var j = 0; j < chatStore[key].length; j++) if (chatStore[key][j].id === m.id && m.id) exists = true;
+    if (!exists) chatStore[key].push(m);
+    
+    if (currentJid === key) appendMsgNode(m, false);
+  }
+
+  function openChat(jid, name) {
+    currentJid = jid;
+    currentName = name;
+    $('chat-title').innerHTML = esc(currentName);
+    showView('view-chat');
+    $('chat-messages').innerHTML = '<div style="text-align:center; color:#888; padding:20px;">Loading history...</div>';
+
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', '/history/' + encodeURIComponent(jid), true);
+    xhr.onreadystatechange = function() {
+      if (xhr.readyState !== 4) return;
+      if (xhr.status === 200) {
+        try {
+          var arr = JSON.parse(xhr.responseText);
+          chatStore[currentJid] = arr;
+        } catch(e) {}
+      }
+      renderChatMessages();
+    };
+    xhr.send();
+  }
+
+  function openContactInfo(jid, name) {
+    var rawPhone = jid.indexOf('@') >= 0 ? jid.split('@')[0] : jid;
+    $('info-name').innerText = name;
+    $('info-phone').innerText = '+' + rawPhone;
+    var initial = (name || '?').charAt(0).toUpperCase();
+    $('info-avatar').innerHTML = '<img src="/avatar/' + encodeURIComponent(jid) + '" onerror="this.style.display=\'none\'; this.parentNode.innerHTML=\'' + initial + '\';">';
+    $('info-download').onclick = function() { window.location.href = '/download/' + encodeURIComponent(jid); };
+    $('info-chat').onclick = function() { openChat(jid, name); };
+    showView('view-contact-info');
+  }
+
+  function loadProfile() {
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', '/me', true);
+    xhr.onreadystatechange = function() {
+      if (xhr.readyState !== 4 || xhr.status !== 200) return;
+      try {
+        var obj = JSON.parse(xhr.responseText);
+        if (obj.connected) {
+          $('me-name').innerText = obj.name || 'Me';
+          $('me-phone').innerText = '+' + obj.phone;
+          var initial = (obj.name||'M').charAt(0).toUpperCase();
+          $('me-avatar').innerHTML = '<img src="/avatar/' + encodeURIComponent(obj.id) + '" onerror="this.style.display=\'none\'; this.parentNode.innerHTML=\'' + initial + '\';">';
+        }
+      } catch(e){}
+    };
+    xhr.send();
+  }
+
+  function sendMsg() {
+    var text = $('text').value;
+    if (!text || !currentJid) return;
+    var tempId = 'tmp-' + new Date().getTime() + '-' + Math.floor(Math.random()*1000);
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', '/send', true);
+    xhr.setRequestHeader('Content-Type', 'application/json');
+    xhr.send(JSON.stringify({ jid: currentJid, text: text, tempId: tempId }));
+    var m = { tempId: tempId, fromMe: true, from: currentJid, text: text, ts: Math.floor(new Date().getTime()/1000) };
+    if (!chatStore[currentJid]) chatStore[currentJid] = [];
+    chatStore[currentJid].push(m);
+    appendMsgNode(m, false);
+    $('text').value = '';
+  }
+
+  function doLogout() {
+    if (!confirm('unlink this device?')) return;
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', '/logout', true);
+    xhr.send();
+  }
+
+  function setConnected(me) {
+    isAppConnected = true;
+    if ($('view-pairing').className.indexOf('hidden') === -1) switchTab('chats');
+    loadContacts();
+  }
+
+  function setPairing(dataUrl) {
+    isAppConnected = false;
+    showView('view-pairing');
+    if (dataUrl) $('qr').innerHTML = '<img alt="qr" src="' + dataUrl + '">';
+    else $('qr').innerHTML = '<div class="wait">waiting for QR&hellip;</div>';
+  }
+
+  function loadContacts() {
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', '/contacts?t=' + new Date().getTime(), true);
+    xhr.onreadystatechange = function() {
+      if (xhr.readyState !== 4 || xhr.status !== 200) return;
+      try { serverContacts = JSON.parse(xhr.responseText); renderLists(); } catch(e){}
+    };
+    xhr.send();
+  }
+
+  function handleEvent(ev) {
+    var m = ev && ev.data ? ev.data : ev;
+    if (!m || !m.type) return;
+    if (m.type === 'qr' && m.dataUrl) { if ($('view-pairing').className.indexOf('hidden') === -1) setPairing(m.dataUrl); }
+    else if (m.type === 'connected') { if (!isAppConnected) setConnected(m.me); }
+    else if (m.type === 'message') { addIncoming(m); }
+    else if (m.type === 'contacts_changed') { loadContacts(); }
+    else if (m.type === 'incoming_call') {
+        isIncoming = true;
+        currentJid = m.from;
+        currentName = formatNumber(m.from, null); 
+        var all = getAllContacts();
+        for (var i=0; i<all.length; i++) { if (all[i].jid === m.from) currentName = all[i].name; }
+        showCallOverlay(true, m.isVideo); 
+    }
+  }
+
+  function poll() {
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', '/poll?since=' + lastCursor + '&t=' + new Date().getTime(), true);
+    var abortT = setTimeout(function(){ try { xhr.abort(); } catch(e){} }, 35000);
+    xhr.onreadystatechange = function() {
+      if (xhr.readyState !== 4) return;
+      clearTimeout(abortT);
+      if (xhr.status === 200) {
+        try {
+          var obj = JSON.parse(xhr.responseText);
+          var st = obj.state;
+          if (st && st.connected && !isAppConnected) setConnected(st.me);
+          else if (st && !st.connected && isAppConnected) { isAppConnected = false; setPairing(st.qr); }
+          var evs = obj.events || [];
+          for (var i = 0; i < evs.length; i++) {
+            handleEvent(evs[i]);
+            if (evs[i].id && evs[i].id > lastCursor) lastCursor = evs[i].id;
+          }
+        } catch(e) {}
+      }
+      setTimeout(poll, 400);
+    };
+    try { xhr.send(); } catch(e) { setTimeout(poll, 2000); }
+  }
+
+  // --- CALL ENGINE (MJPEG BYPASS) ---
+  function showCallOverlay(incoming, isVideo) {
+    isVideoCall = isVideo;
+    isIncoming = incoming;
+    
+    var initial = (currentName || '?').charAt(0).toUpperCase();
+    $('call-avatar').innerHTML = '<img src="/avatar/' + encodeURIComponent(currentJid) + '" onerror="this.style.display=\'none\'; this.parentNode.innerHTML=\'' + initial + '\';">';
+    $('call-name').innerText = currentName;
+    $('call-status').innerText = isVideo ? "Video Call" : "Voice Call";
+    
+    $('remote-video').style.display = 'none';
+    $('local-video').style.display = 'none';
+    $('remote-video').innerHTML = '';
+    $('local-video').innerHTML = '';
+    
+    $('call-ui').style.display = 'block';
+    $('call-overlay').style.display = 'block';
+    
+    $('btn-mute').style.display = 'none';
+    $('btn-end-call').style.display = 'inline-block';
+    
+    if (incoming) {
+      $('call-timer').innerText = "Incoming...";
+      $('btn-accept-call').style.display = 'inline-block';
+      startRinging(); 
+    } else {
+      $('call-timer').innerText = "Ringing...";
+      $('btn-accept-call').style.display = 'none';
+      startRinging();
+      
+      setTimeout(function() {
+        if ($('call-overlay').style.display === 'block' && !isIncoming && $('call-timer').innerText === "Ringing...") {
+          connectCall();
+        }
+      }, 3000);
+    }
+  }
+
+  function connectCall() {
+    clearTimeout(ringTimeout);
+    playConnectSound();
+    
+    $('call-status').innerText = "Connected";
+    $('call-timer').innerText = "00:00";
+    $('btn-accept-call').style.display = 'none';
+    $('btn-mute').style.display = 'inline-block';
+    
+    callSeconds = 0;
+    clearInterval(callInterval);
+    callInterval = setInterval(function() {
+      callSeconds++;
+      var m = Math.floor(callSeconds / 60);
+      var s = callSeconds % 60;
+      if (m < 10) m = '0' + m;
+      if (s < 10) s = '0' + s;
+      $('call-timer').innerText = m + ':' + s;
+    }, 1000);
+
+    if (isVideoCall) {
+      $('call-ui').style.display = 'none';
+      $('remote-video').style.display = 'block';
+      $('local-video').style.display = 'block';
+      
+      // THE BYPASS: Pull the MJPEG stream directly from the server
+      var t = new Date().getTime();
+      $('remote-video').innerHTML = '<img src="/stream?t=' + t + '">';
+      $('local-video').innerHTML = '<img src="/stream?t=' + t + '">';
+    }
+  }
+
+  function endCall() {
+    clearInterval(callInterval);
+    clearTimeout(ringTimeout);
+    $('call-overlay').style.display = 'none';
+    isIncoming = false;
+    
+    $('remote-video').innerHTML = '';
+    $('local-video').innerHTML = '';
+  }
+
+  $('btn-accept-call').onclick = function() { connectCall(); };
+  $('btn-call').onclick = function() { if (currentJid) showCallOverlay(false, false); };
+  $('btn-video').onclick = function() { if (currentJid) showCallOverlay(false, true); };
+  $('btn-end-call').onclick = endCall;
+  $('btn-mute').onclick = function() {
+    this.innerText = (this.innerText === "Mute") ? "Unmute" : "Mute";
+  };
+
+  $('btn-fake-call').onclick = function() {
+    if (!currentJid) {
+      var all = getAllContacts();
+      if (all.length > 0) currentJid = all[0].jid;
+      else currentJid = "1234567890@s.whatsapp.net";
+    }
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', '/fake-call', true);
+    xhr.setRequestHeader('Content-Type', 'application/json');
+    xhr.send(JSON.stringify({ jid: currentJid }));
+  };
+
+  $('btn-send').onclick = sendMsg;
+  $('btn-back').onclick = function(){ switchTab('chats'); };
+  $('btn-back-info').onclick = function(){ switchTab('contacts'); };
+  $('btn-new').onclick = function() { $('modal-input').value = '+'; $('modal-bg').style.display = 'block'; $('modal-input').focus(); };
+  $('btn-logout').onclick = doLogout;
+  $('modal-cancel').onclick = function() { $('modal-bg').style.display = 'none'; window.location.hash = ''; };
+  
+  $('modal-ok').onclick = function() {
+    var rawJid = $('modal-input').value.replace(/\D/g, '');
+    if (!rawJid) { $('modal-bg').style.display = 'none'; return; }
+    var targetJid = rawJid + '@s.whatsapp.net';
+    localContacts[targetJid] = rawJid; 
+    lastContactsSig = ''; 
+    renderLists();
+    $('modal-bg').style.display = 'none';
+    window.location.hash = '';
+    openChat(targetJid, '+' + rawJid);
+  };
+
+  $('modal-input').onkeydown = function(e) { if ((e.keyCode||e.which) === 13) $('modal-ok').click(); };
+  $('text').onkeydown = function(e) { if ((e.keyCode||e.which) === 13) { if (e.preventDefault) e.preventDefault(); sendMsg(); } };
+
+  showView('view-pairing');
+  poll();
+})();
+</script>
+</body>
+</html>

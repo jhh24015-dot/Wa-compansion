@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# WhatsApp session (سري - لا ترفع أبداً)
+wa-session/
+session/
+auth_info*/
+*.session
+
+# بيانات المستخدم (خصوصية)
+chats.json
+contacts.json
+
+# Environment & secrets
+.env
+.env.local
+*.log
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Build/output
+dist/
+build/
+*.zip
+*.tar.gz
+
+# Editor
+.vscode/
+.idea/
+wa-session/
+chats.json
+contacts.json
+wa-session-old-*/
+wa-session-backup-*/
+server.js.bak
+*.bak
